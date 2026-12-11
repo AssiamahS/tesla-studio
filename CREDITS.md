@@ -13,4 +13,4 @@ The 3D car models are community-made and licensed under [Creative Commons Attrib
 | Roadster | [Tesla Roadster 2020](https://sketchfab.com/3d-models/tesla-roadster-2020-1fbf29e297bd4a17ac39a00a378441d8) | metarex.4d | Converted to GLB, textures resized to WebP and geometry Meshopt-compressed; paint, glass tint and add-on parts changed at runtime. |
 | Semi | [Tesla Semi](https://sketchfab.com/3d-models/tesla-semi-39ffc7c746184e0c9ebd5bbcd0b405dd) | Oleksii.Rozumnyi | Textures resized to WebP and geometry Meshopt-compressed; paint and glass tint changed at runtime. |
 
-Code: MIT, see `LICENSE`. Libraries: [three.js](https://threejs.org) (MIT), [glTF Transform](https://gltf-transform.dev) (MIT), [Playwright](https://playwright.dev) (Apache-2.0).
+Code: MIT, see `LICENSE`. Libraries: [three.js](https://threejs.org) (MIT).

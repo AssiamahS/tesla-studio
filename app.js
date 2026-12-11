@@ -32,7 +32,6 @@ const TINTS = [['stock', 'Stock'], ['dark', 'Dark'], ['limo', 'Limo']];
 const DEFAULT_BUILD = { paint: null, custom: '#2f6f4f', finish: 'factory', spoiler: 'none', tint: 'stock', rack: false };
 
 let cars = [];
-let installed = {};
 let car = null;
 let build = null;
 let store = { car: 'model-y', builds: {} };
@@ -220,15 +219,15 @@ async function loadCar(id) {
   field = null; glass = [];
   shadow.visible = false;
   if (!renderer) return status('3D could not start', 'Try another browser or turn on hardware acceleration.');
-  if (!installed[car.id]) {
+  if (!car.file) {
     dirty = true; studio.pending = 0;
-    return status(car.name + ' is not installed yet', 'Its 3D file needs a free Sketchfab token. The README explains the one-time setup.');
+    return status(car.name + ' is not installed yet', 'Its 3D file can only be downloaded with a free Sketchfab account. See the README.');
   }
   status('Loading ' + car.name, '');
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   let gltf;
-  try { gltf = await loader.loadAsync('models/' + car.id + '.glb'); } catch (err) {
+  try { gltf = await loader.loadAsync(car.file); } catch (err) {
     if (token === loadToken) { studio.pending = 0; studio.error = String(err); status('Could not load ' + car.name, 'Check your connection and try again.'); }
     return;
   }
@@ -486,7 +485,7 @@ function syncUI() {
 }
 function initUI() {
   cars.forEach((c) => {
-    const b = button(installed[c.id] ? '' : 'missing', c.id, c.name);
+    const b = button(c.file ? '' : 'missing', c.id, c.name);
     b.addEventListener('click', () => loadCar(c.id));
     $('lineup').appendChild(b);
   });
@@ -500,7 +499,7 @@ function initUI() {
   window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== car.id && cars.some((c) => c.id === id)) loadCar(id); });
 }
 
-/* small hooks used by the preview renderer in CI */
+/* small hooks for scripted screenshots */
 studio.pending = 1;
 studio.view = view;
 studio.set = (patch) => { studio.ready = false; Object.assign(build, patch); applyBuild(); };
@@ -508,11 +507,10 @@ studio.info = () => ({ size: size.toArray().map((n) => +n.toFixed(3)), paint: st
 
 async function start() {
   cars = await (await fetch('cars.json')).json();
-  try { installed = await (await fetch('models/index.json')).json(); } catch { installed = {}; }
   initUI();
   if (renderer) initScene();
   const wanted = location.hash.slice(1);
-  const first = cars.find((c) => c.id === wanted) || cars.find((c) => c.id === store.car && installed[c.id]) || cars.find((c) => installed[c.id]) || cars[0];
+  const first = cars.find((c) => c.id === wanted) || cars.find((c) => c.id === store.car && c.file) || cars.find((c) => c.file) || cars[0];
   loadCar(first.id);
 }
 start();
