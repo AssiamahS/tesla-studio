@@ -335,9 +335,11 @@ function halfWidthAt(x, drop) {
 }
 function sweepLip(profile, x0, zmax, mat) {
   const NZ = 40, np = profile.length, pos = [], uv = [], idx = [];
+  const yMid = topY(x0, 0), slopeMid = topY(x0 + 0.08, 0) - yMid;
   for (let i = 0; i <= NZ; i++) {
     const t = i / NZ, z = -zmax + 2 * zmax * t, edge = Math.min(1, (zmax - Math.abs(z)) / 0.12), sc = 0.3 + 0.7 * Math.sin((edge * Math.PI) / 2);
-    const yb = topY(x0, z), yf = topY(x0 + 0.08, z), ang = Math.atan2(yf - yb, 0.08), ca = Math.cos(ang), sa = Math.sin(ang);
+    /* keep the ends level with the middle where the body falls away at the corners */
+    const yb = Math.max(topY(x0, z), yMid - 0.05), yf = Math.max(topY(x0 + 0.08, z), yMid - 0.05 + slopeMid), ang = Math.atan2(yf - yb, 0.08), ca = Math.cos(ang), sa = Math.sin(ang);
     for (let k = 0; k < np; k++) {
       const lx = profile[k][0], ly = profile[k][1] * sc;
       pos.push(x0 + lx * ca - ly * sa, yb - 0.004 + lx * sa + ly * ca, z);
