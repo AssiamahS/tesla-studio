@@ -207,7 +207,8 @@ function findPaint(root) {
 async function loadCar(id) {
   car = cars.find((c) => c.id === id) || cars[0];
   store.car = car.id;
-  build = store.builds[car.id] = Object.assign({}, DEFAULT_BUILD, { paint: car.paints[0] }, store.builds[car.id]);
+  build = store.builds[car.id] = Object.assign({}, DEFAULT_BUILD, { paint: car.paints[0] }, store.builds[car.id], studio.query);
+  studio.query = {};
   save();
   if (location.hash.slice(1) !== car.id) history.replaceState(null, '', '#' + car.id);
   renderUI();
@@ -263,7 +264,7 @@ async function loadCar(id) {
   shadow.visible = true;
   status('', '');
   resize();
-  if (!studio.viewed) { view('quarter'); controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; studio.viewed = true; }
+  if (!studio.viewed) { view(studio.startView || 'quarter'); controls.autoRotate = !studio.startView && !matchMedia('(prefers-reduced-motion: reduce)').matches; studio.viewed = true; }
   else view('quarter');
   applyBuild();
   studio.pending = 0;
@@ -505,7 +506,17 @@ studio.view = view;
 studio.set = (patch) => { studio.ready = false; Object.assign(build, patch); applyBuild(); };
 studio.info = () => ({ size: size.toArray().map((n) => +n.toFixed(3)), paint: studio.paintNames, materials: studio.materials, glass: glass.map((g) => g.m.name), fit: studio.fit, error: studio.error });
 
+/* a build can be linked: ?paint=red&spoiler=wing&tint=dark&rack=1&view=rear#model-y */
+function readQuery() {
+  const q = new URLSearchParams(location.search);
+  studio.query = {};
+  ['paint', 'finish', 'spoiler', 'tint'].forEach((k) => { if (q.has(k)) studio.query[k] = q.get(k); });
+  if (q.has('rack')) studio.query.rack = q.get('rack') === '1';
+  if (VIEWS[q.get('view')]) studio.startView = q.get('view');
+}
+
 async function start() {
+  readQuery();
   cars = await (await fetch('cars.json')).json();
   initUI();
   if (renderer) initScene();
