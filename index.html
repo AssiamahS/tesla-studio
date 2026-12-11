@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla studio</title>
+<meta name="description" content="Spin a 3D Tesla with your finger, pick a paint colour and try spoilers, tint and a roof rack on every model in the lineup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: lineup bar on top, full-bleed 3D stage, design panel below on phones and on the right on wide screens */
+  --bg:#ffffff;
+  --stage:#f4f4f4;
+  --ink:#171a20;
+  --muted:#5c5e62;
+  --line:#e2e3e5;
+  --chip:#f4f4f4;
+  --accent:#3e6ae1;
+  --font:'Figtree','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;overflow:hidden;-webkit-font-smoothing:antialiased;color-scheme:light}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,52fr) minmax(0,48fr)}
+.lineup{display:flex;gap:2px;padding:8px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.lineup::-webkit-scrollbar{display:none}
+.lineup button{font:inherit;font-weight:500;font-size:14px;color:var(--ink);background:none;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.lineup button[aria-current="true"]{background:var(--chip)}
+.lineup button.missing{color:#a2a3a5}
+.stage{position:relative;min-height:0;background:radial-gradient(110% 80% at 50% 60%,#ffffff 0%,var(--stage) 70%,#e6e7e9 100%);overflow:hidden;touch-action:none}
+#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+.hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:12.5px;color:var(--muted);pointer-events:none;transition:opacity .5s}
+.hint.gone{opacity:0}
+.status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);pointer-events:none}
+.status[hidden]{display:none}
+.status div{max-width:34ch}
+.status b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-bottom:4px}
+.views{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.views button{font:inherit;font-size:12.5px;font-weight:500;color:var(--ink);background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.panel{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);padding:18px 20px 28px}
+.panel-inner{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:30px;font-weight:500;text-align:center;letter-spacing:.01em;text-wrap:balance}
+.build{margin:2px 0 0;text-align:center;color:var(--muted);font-size:13.5px}
+section{display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:17px;font-weight:600;text-align:center}
+.picked{margin:0;text-align:center;font-size:14px}
+.swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.swatch{width:46px;height:46px;border-radius:50%;border:1px solid rgba(0,0,0,.14);padding:0;cursor:pointer;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),var(--c)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
+.wheel{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;border:1px solid rgba(0,0,0,.14);
+  background:conic-gradient(#e33,#e93,#ee3,#3c5,#3ce,#36e,#93e,#e3a,#e33)}
+.wheel input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
+.wheel[data-on="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;text-align:left;color:var(--ink);background:var(--bg);border:1px solid #c9cacc;border-radius:6px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.opt b{font-weight:500}
+.opt span{font-size:13px;color:var(--muted);text-align:right}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row .opt{justify-content:center}
+.credit{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+.credit a{color:inherit}
+button:focus-visible,input:focus-visible+*,#view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (min-width:900px){
+  .app{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 420px}
+  .lineup{grid-column:1/-1;justify-content:center;padding:10px}
+  .panel{border-top:0;border-left:1px solid var(--line);padding:34px 36px}
+  h1{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="lineup" id="lineup" aria-label="Choose a model"></nav>
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D view of the car. Drag to rotate, pinch or scroll to zoom."></canvas>
+    <div class="views">
+      <button type="button" data-view="quarter">Front</button>
+      <button type="button" data-view="side">Side</button>
+      <button type="button" data-view="rear">Rear</button>
+    </div>
+    <p class="hint" id="hint">Drag to spin · pinch or scroll to zoom</p>
+    <div class="status" id="status" hidden><div><b id="status-title"></b><span id="status-text"></span></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-inner">
+      <header>
+        <h1 id="car-name">Model Y</h1>
+        <p class="build" id="build"></p>
+      </header>
+      <section aria-labelledby="h-paint">
+        <h2 id="h-paint">Paint</h2>
+        <div class="swatches" id="swatches"></div>
+        <p class="picked" id="paint-name"></p>
+        <div class="row" id="finish"></div>
+      </section>
+      <section aria-labelledby="h-spoiler" id="sec-spoiler">
+        <h2 id="h-spoiler">Spoiler</h2>
+        <div class="opts" id="spoiler"></div>
+      </section>
+      <section aria-labelledby="h-glass">
+        <h2 id="h-glass">Window tint</h2>
+        <div class="row" id="tint"></div>
+      </section>
+      <section aria-labelledby="h-extras" id="sec-extras">
+        <h2 id="h-extras">Accessories</h2>
+        <div class="opts" id="extras"></div>
+      </section>
+      <p class="credit" id="credit"></p>
+    </div>
+  </div>
+</main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
