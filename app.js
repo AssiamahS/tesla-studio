@@ -255,6 +255,7 @@ async function loadCar(id) {
   eachMaterial(root, (m) => {
     if (!studio.materials.includes(m.name)) studio.materials.push(m.name);
     if (paintNames.has(m.name)) return paintMat;
+    if (/licen[cs]e_?plate_?face/i.test(m.name)) m.color.set('#eceded');
     if (/glass|window|windshield|windscreen|vidro/i.test(m.name) && !/light|lamp|amber|clear|red|headl|lantern|farol/i.test(m.name) && !glass.some((g) => g.m === m)) {
       glass.push({ m, color: m.color.clone(), opacity: m.opacity, transparent: m.transparent, transmission: m.transmission || 0, rough: m.roughness });
     }
@@ -374,7 +375,7 @@ function buildParts() {
   studio.fit = {};
   if (build.spoiler !== 'none') {
     const x0 = trunkEdge() + 0.07;
-    const zmax = Math.max(0.3, Math.min(halfWidthAt(x0, 0.07) - 0.05, size.z / 2 - 0.12));
+    const zmax = Math.max(0.45, Math.min(halfWidthAt(x0, 0.13) - 0.05, size.z / 2 - 0.12));
     studio.fit.spoiler = { x0: +x0.toFixed(3), zmax: +zmax.toFixed(3), y: +topY(x0, 0).toFixed(3) };
     if (build.spoiler === 'lip') partsGroup.add(sweepLip([[0.09, 0], [0.02, 0.012], [-0.035, 0.04], [-0.05, 0.046], [-0.053, 0.034], [-0.03, 0]], x0, zmax, carbonMat));
     if (build.spoiler === 'duck') partsGroup.add(sweepLip([[0.17, 0], [0.05, 0.022], [-0.05, 0.09], [-0.078, 0.105], [-0.083, 0.088], [-0.045, 0]], x0 + 0.02, zmax, partPaint));
